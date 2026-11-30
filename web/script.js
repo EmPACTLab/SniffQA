@@ -3,13 +3,15 @@
 const LINKS = {
   paper: "",      // arXiv abstract page
   supp: "",       // the "Supp" button
-  code: "",       // code repository
-  dataset: "",    // dataset on the Hugging Face Hub
+  code: "https://github.com/EmPACTLab/SniffQA",                  // code repository
+  dataset: "https://huggingface.co/datasets/Lozumi/SniffQA",     // dataset on the Hugging Face Hub
 };
+// These open their address already and keep the "soon" mark until their content is out; remove a name here on its release.
+const SOON = ["code", "dataset"];
 
 document.querySelectorAll("[data-link]").forEach((a) => {
   const url = LINKS[a.dataset.link];
-  if (url) { a.href = url; a.target = "_blank"; a.rel = "noreferrer"; } else { a.classList.add("is-soon"); a.setAttribute("aria-disabled", "true"); }
+  if (url) { a.href = url; a.target = "_blank"; a.rel = "noreferrer"; if (SOON.includes(a.dataset.link)) a.classList.add("is-soon-link"); } else { a.classList.add("is-soon"); a.setAttribute("aria-disabled", "true"); }
 });
 
 // ---- abilities and their tasks (colours of the paper's figures) ----
