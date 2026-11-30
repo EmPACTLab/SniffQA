@@ -14,7 +14,7 @@
 
 <p align="center"><a href="https://empactlab.github.io/SniffQA/"><b>Project page</b></a> · <a href="https://empactlab.github.io/SniffQA/#video">Video</a> · Dataset: soon · Code: soon · <a href="data_sample/">Data sample</a> · Paper: soon</p>
 
-<p align="center"><a href="https://www.ntu.edu.sg/"><img src="web/brand/ntu.png" alt="Nanyang Technological University" height="44"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://empactlab.github.io/EmPACT-Lab/"><img src="web/brand/empact.jpg" alt="EmPACT Lab" height="44"></a></p>
+<p align="center"><a href="https://www.ntu.edu.sg/"><img src="web/brand/ntu.png" alt="Nanyang Technological University" height="44"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://empactlab.github.io/EmPACT-Lab/"><img src="web/brand/empact.png" alt="EmPACT Lab" height="44"></a></p>
 
 ![Existing olfaction datasets ask what a sniff contains; SniffQA asks about sources that the image does not show; SniffTrace reads each sniff with the test stream.](web/assets/fig/fig1_teaser.png)
 

@@ -41,7 +41,7 @@
   const AUTH = [["Like Liu", ""], ["Shriram Damodaran", ""], ["Soumyaratna Debnath", ""], ["Jiayi Sun", ""], ["Addison Lin Wang", "*"]];      // one affiliation; the asterisk marks the corresponding author
   const AFF = ["EmPACT Lab, Nanyang Technological University", `<span style="font-size:.85em"><sup style="font-size:.8em;color:${C.ours};margin-right:2px">*</sup>Corresponding author</span>`];
   const logos = (x, y, h, c, o = {}) => `<div class="abs" ${at(c, o)} style="${box(x, y, 0, h)}white-space:nowrap">` +
-    `<img src="brand/ntu.png" style="height:${h}px;vertical-align:top"><img src="brand/empact.jpg" style="height:${h}px;vertical-align:top;margin-left:${Math.round(h * 0.42)}px;mix-blend-mode:multiply"></div>`;
+    `<img src="brand/ntu.png" style="height:${h}px;vertical-align:top"><img src="brand/empact.png" style="height:${h}px;vertical-align:top;margin-left:${Math.round(h * 0.42)}px"></div>`;
   const rule = (y, c, o = {}) => `<div class="abs" ${at(c, { a: "fade", ...o })} style="${box(680, y, 560, 0)}border-top:2px solid ${C.grid};"></div>`;
 
   const AB = [["Grounding", "#D3E6E2", "#1F6F68", [["EC", "Emission Check", 1873], ["SR", "Spatial Referring", 1693]]],
