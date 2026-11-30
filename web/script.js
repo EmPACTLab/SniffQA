@@ -2,6 +2,7 @@
 // Links to come: fill them in here; a button without a link is shown as "soon".
 const LINKS = {
   paper: "",      // arXiv abstract page
+  supp: "",       // the "Supp" button
   code: "",       // code repository
   dataset: "",    // dataset on the Hugging Face Hub
 };
