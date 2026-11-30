@@ -1,0 +1,240 @@
+<!doctype html>
+<!-- Project page of SniffQA / SniffTrace. One static page: index.html, styles.css, script.js, brand/ (logos), assets/ and the
+     engine files in anim/ (project_page/build_assets.py).
+     Links that are still to come (paper, code, dataset) are set in one place: the LINKS object at the top of script.js.
+     Three figures play as the page scrolls (.scrolly): anim/player.html draws scenes of the video and the page
+     sets their time from the scroll position; each has a link to the paper's figure. On narrow screens, or with reduced
+     motion, the static figures (.anim-static) are shown. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SniffQA</title>
+  <meta name="description" content="SniffQA: a benchmark for question answering over vision, olfaction and language, and SniffTrace, a method that reads each sniff with the unlabeled test stream.">
+  <link rel="icon" type="image/png" href="brand/icon.png">
+  <link rel="apple-touch-icon" href="brand/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=067832b1">
+</head>
+<body>
+<nav class="nav" aria-label="Primary">
+  <div class="nav__in">
+    <a class="nav__brand" href="#top" aria-label="SniffQA"><img src="assets/fig/logo.png" alt="SniffQA"></a>
+    <div class="nav__links">
+      <a href="#video">Video</a><a href="#dataset">Dataset</a><a href="#examples">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a>
+      <a class="nav__lab" href="https://empactlab.github.io/EmPACT-Lab/" target="_blank" rel="noreferrer">EmPACT Lab ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero__in">
+    <p class="logos">
+      <a href="https://www.ntu.edu.sg/" target="_blank" rel="noreferrer"><img src="brand/ntu.png" alt="Nanyang Technological University, Singapore"></a>
+      <a href="https://empactlab.github.io/EmPACT-Lab/" target="_blank" rel="noreferrer"><img src="brand/empact.jpg" alt="EmPACT Lab: Embodied Perception and Interaction Lab at NTU"></a>
+    </p>
+    <h1 class="title"><img class="title__logo" src="assets/fig/logo.png" alt="SniffQA"><span>Smelling and Reasoning about Hidden Sources in Odor Mixtures</span></h1>
+    <p class="authors">
+      <a href="https://likeliu.com/" target="_blank" rel="noreferrer">Like Liu</a>,
+      <a href="https://github.com/shriram272" target="_blank" rel="noreferrer">Shriram Damodaran</a>,
+      <a href="https://soumyaratnadebnath.github.io/" target="_blank" rel="noreferrer">Soumyaratna Debnath</a>,
+      <a href="https://www.linkedin.com/in/jiayisun0416" target="_blank" rel="noreferrer">Jiayi Sun</a>,
+      <a href="https://scholar.google.com/citations?hl=en&user=SReb2csAAAAJ" target="_blank" rel="noreferrer">Addison Lin Wang</a><sup title="Corresponding author">*</sup>
+    </p>
+    <p class="affil"><a href="https://empactlab.github.io/EmPACT-Lab/" target="_blank" rel="noreferrer">EmPACT Lab</a>, <a href="https://www.ntu.edu.sg/" target="_blank" rel="noreferrer">Nanyang Technological University</a><br><span class="affil__corr"><sup>*</sup>Corresponding author</span></p>
+    <nav class="btns" aria-label="Resources">
+      <a class="btn btn--primary" data-link="paper">Paper</a>
+      <a class="btn" data-link="code">Code</a>
+      <a class="btn" data-link="dataset">Dataset</a>
+      <a class="btn" href="assets/SniffQA_sample.zip" download>Data sample ↓</a>
+      <a class="btn" href="#video">Video</a>
+    </nav>
+    <div class="stats" aria-label="At a glance">
+      <div class="stat"><b>30K</b><span>multiple-choice questions</span></div>
+      <div class="stat"><b>4,596</b><span>marked images</span></div>
+      <div class="stat"><b>111</b><span>recorded odor mixtures</span></div>
+      <div class="stat"><b>16</b><span>tasks, five abilities</span></div>
+      <div class="stat stat--ours"><b>86.3%</b><span>SniffTrace, Qwen3.5-4B</span></div>
+    </div>
+    <figure class="frame hero__fig">
+      <a href="assets/fig/fig1_teaser.png"><img src="assets/fig/fig1_teaser.png" alt="Existing olfaction datasets ask what a sniff contains; SniffQA asks about sources that the image does not show; SniffTrace reads each sniff with the test stream."></a>
+      <figcaption class="tldr"><strong>TL;DR</strong> Smell reveals what sight misses. SniffQA is the first benchmark for question answering over vision, olfaction, and language; SniffTrace answers it by reading each sniff together with the unlabeled test stream.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section class="sec sec--alt" id="video">
+  <div class="wrap">
+    <h2>Video</h2>
+    <p class="lead">A six-minute walk-through: the task, the dataset, the key observation, SniffTrace, and the results.</p>
+    <div class="frame frame--video"><video controls preload="none" poster="assets/video/poster.jpg"><source src="assets/video/sniffqa.mp4" type="video/mp4"></video></div>
+  </div>
+</section>
+
+<section class="sec" id="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <p class="body">Smell often reveals what sight misses, such as fruit sealed in a bag, and electronic noses now let machines record odors. Yet olfactory reasoning lacks benchmarks. We introduce <strong>SniffQA</strong>, to our knowledge the first benchmark for vision–olfaction–language question answering: 30K questions across 16 tasks on 4,596 images, each assigned real e-nose recordings of 111 food-odor mixtures. We fix the smell of each image before writing its questions, which controls which sources are hidden and makes both senses necessary. On it we propose <strong>SniffTrace</strong>, a bio-inspired method for the perception bottleneck: an <strong>Odor Belief Field</strong> pools the unlabeled sniffs that share an odorant set and names each group from its images, and <strong>Cortical Olfactory Reasoning</strong> answers from the belief, its uncertainty, and the image. SniffTrace reaches <strong>86.3%</strong> with Qwen3.5-4B, <strong>12.1</strong> points above the best per-question model, and <strong>76.0%</strong> on unseen mixtures.</p>
+  </div>
+</section>
+
+<section class="sec sec--alt" id="dataset">
+  <div class="wrap">
+    <h2>The SniffQA dataset</h2>
+    <p class="lead">30K multiple-choice questions on 4,596 marked images, each with real e-nose recordings of a mixture of food odorants.</p>
+    <div class="callout"><p class="callout__k">Design</p><p class="callout__t">The smell of each scene is fixed first, from real e-nose recordings. So we know which sources are hidden, and neither sense alone gives the answer away.</p></div>
+    <h3 class="sub">Tasks</h3>
+    <p class="lead">16 scored tasks test five abilities, from grounding a smell in the image to deciding where to look next. Five further tasks diagnose perception.</p>
+    <div class="scrolly" data-sec="20">
+      <div class="scrolly__pin">
+        <figure class="frame anim">
+          <iframe title="The 16 tasks of SniffQA by ability, with one example question per ability" data-src="anim/player.html?s=tasks" scrolling="no"></iframe>
+          <div class="anim__bar"><button type="button" class="anim__play" aria-label="Play the animation">▶ Play</button><span class="anim__hint">or scroll</span><span class="anim__prog" aria-hidden="true"><i></i></span><span class="anim__dls"><a class="anim__dl" href="assets/fig/fig3_overview.pdf" download>Paper figure ↓</a></span></div>
+        </figure>
+      </div>
+    </div>
+    <div class="split anim-static">
+      <figure class="frame"><a href="assets/fig/fig3_overview.png"><img src="assets/fig/fig3_overview.png" alt="The 16 tasks of SniffQA grouped by ability"></a><figcaption>16 scored tasks in five abilities, plus five perception diagnostics.</figcaption></figure>
+      <div class="abil" id="abilities"></div>
+    </div>
+    <h3 class="sub">Construction</h3>
+    <p class="lead">Four stages build a scene: collect sniffs and images, ground the items, generate scene smells with their question chains, and verify.</p>
+    <figure class="frame fig--mid"><a href="assets/fig/fig4_pipeline.png"><img src="assets/fig/fig4_pipeline.png" alt="The four stages of building SniffQA: collect, ground, generate, verify"></a></figure>
+    <div class="cards cards--3">
+      <article class="card"><p class="card__k">01 · Smell</p><h3>Real recordings</h3><p>Sniffs are windows of SmellNet recordings: 111 mixtures of twelve food odorants. Mixtures never used in training form the unseen test part.</p></article>
+      <article class="card"><p class="card__k">02 · Questions</p><h3>Written by programs</h3><p>16 task programs write and balance the questions, so both senses are needed: fine-tuned without the smell or the image, models stay within two points of chance.</p></article>
+      <article class="card"><p class="card__k">03 · Quality</p><h3>Reviewed and stress-tested</h3><p>Every test image and question passed an AI review and a sampled human review. SniffQA-C adds darkness, haze, and occlusion at three levels.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="examples">
+  <div class="wrap">
+    <h2>Example questions</h2>
+    <p class="lead">One test question per task. A model receives the sensor signal of each sniff; its composition is shown here for reference.</p>
+    <div class="ex">
+      <div class="ex__tabs" id="ex-tabs" role="tablist" aria-label="Tasks"></div>
+      <div class="ex__card" id="ex-card"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--alt" id="method">
+  <div class="wrap">
+    <h2>SniffTrace</h2>
+    <p class="lead">Perception is the bottleneck: encoders that read one sniff at a time name the exact odorants of fewer than 7% of the sniffs from unseen mixtures.</p>
+    <div class="callout"><p class="callout__k">Key observation</p><p class="callout__t">The odorants of an ambiguous sniff can be inferred from the other sniffs of its food batch.</p></div>
+    <div class="scrolly" data-sec="16">
+      <div class="scrolly__pin">
+        <figure class="frame anim">
+          <iframe title="One sniff read alone and read with the other sniffs of its food batch" data-src="anim/player.html?s=observe" scrolling="no"></iframe>
+          <div class="anim__bar"><button type="button" class="anim__play" aria-label="Play the animation">▶ Play</button><span class="anim__hint">or scroll</span><span class="anim__prog" aria-hidden="true"><i></i></span><span class="anim__dls"><a class="anim__dl" href="assets/fig/fig1_teaser.pdf" download>Paper figure ↓</a></span></div>
+        </figure>
+      </div>
+    </div>
+    <h3 class="sub">Two modules</h3>
+    <p class="lead">The Odor Belief Field turns the unlabeled test stream into a belief about each sniff. Cortical Olfactory Reasoning answers from that belief and the image.</p>
+    <div class="scrolly" data-sec="41">
+      <div class="scrolly__pin">
+        <figure class="frame anim">
+          <iframe title="The Odor Belief Field and Cortical Olfactory Reasoning on one test question" data-src="anim/player.html?s=obf,cor" scrolling="no"></iframe>
+          <div class="anim__bar"><button type="button" class="anim__play" aria-label="Play the animation">▶ Play</button><span class="anim__hint">or scroll</span><span class="anim__prog" aria-hidden="true"><i></i></span><span class="anim__dls"><a class="anim__dl" href="assets/fig/fig5_method.pdf" download>Paper Fig. 5 ↓</a><a class="anim__dl" href="assets/fig/fig6_reasoning.pdf" download>Fig. 6 ↓</a></span></div>
+        </figure>
+      </div>
+    </div>
+    <figure class="frame anim-static"><a href="assets/fig/fig5_method.png"><img src="assets/fig/fig5_method.png" alt="Overview of SniffTrace: Odor Belief Field and Cortical Olfactory Reasoning"></a><figcaption>Overview of SniffTrace.</figcaption></figure>
+    <div class="cards cards--2">
+      <article class="card"><p class="card__k">Module 01 · Perception</p><h3>Odor Belief Field</h3><p>A hierarchical Dirichlet model groups the sniffs that share an odorant set and names each group from the foods in its images. A familiarity gate separates known from new food batches; an associative context refines each belief from its neighbors.</p></article>
+      <article class="card card--ours"><p class="card__k">Module 02 · Reasoning</p><h3>Cortical Olfactory Reasoning</h3><p>The belief is written as text with its uncertainty. A vision–language model with LoRA reads it with the image and the question, and answers.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="lead">With Qwen3.5-4B, SniffTrace reaches 86.3% on the SniffQA test split, and 76.0% on mixtures never seen in training.</p>
+    <div class="facts">
+      <div class="fact"><b>+12.1</b><span>over the best model that reads each question alone</span></div>
+      <div class="fact"><b>+15.2</b><span>on unseen mixtures, over the strongest stream baseline</span></div>
+      <div class="fact"><b>13 / 16</b><span>tasks on which SniffTrace is the best</span></div>
+      <div class="fact"><b>+5.5 to +11.2</b><span>from the stream on corrupted images, at every level</span></div>
+    </div>
+
+    <h3 class="sub">Comparison</h3>
+    <p class="lead">Per-question models read each sniff alone. The two stream baselines and SniffTrace read the whole unlabeled test stream.</p>
+    <div class="pair">
+      <figure class="frame">
+        <div class="frame__head">
+          <h3>By method</h3>
+          <div class="seg" role="group" aria-label="Test part">
+            <button type="button" class="seg__b is-on" data-part="main">All</button><button type="button" class="seg__b" data-part="seen">Seen mixtures</button><button type="button" class="seg__b" data-part="unseen">Unseen mixtures</button>
+          </div>
+        </div>
+        <div class="bars" id="bars" aria-live="polite"></div>
+        <figcaption>Accuracy (%) on the scored test questions. Dashed line: chance.</figcaption>
+      </figure>
+      <figure class="frame">
+        <h3>By ability</h3>
+        <div id="radar"></div>
+        <figcaption>Accuracy (%) on the scored test questions; the axes start at 60.</figcaption>
+      </figure>
+    </div>
+    <figure class="frame res__table">
+      <h3>By task</h3>
+      <div class="tblwrap" id="tbl-main"></div>
+      <figcaption>Accuracy (%), 8,275 scored questions. Seen / Unseen: mixtures in / not in training; L0: perception diagnostics, not in Main. <b>Bold</b> / <u>underlined</u>: best / second best within each e-nose block.</figcaption>
+    </figure>
+
+    <h3 class="sub">Where the gain comes from</h3>
+    <p class="lead">Removing any part of SniffTrace lowers its accuracy, the test stream the most. The stream helps all five backbones, and its gain grows with the length of the stream.</p>
+    <div class="pair">
+      <figure class="frame">
+        <h3>Ablation</h3>
+        <div class="tblwrap" id="tbl-ablation"></div>
+        <figcaption>Rows 2 to 6 remove one part; the last two average over stream orders and reader seeds. Δ: against the full model; belief: test sniffs whose most probable set is the true one.</figcaption>
+      </figure>
+      <figure class="frame">
+        <h3>Backbones and stream length</h3>
+        <a class="frame__mid" href="assets/fig/fig8_generalization.png"><img src="assets/fig/fig8_generalization.png" alt="Gain of the stream per backbone, and accuracy by the length of the stream"></a>
+        <figcaption>Left: accuracy without and with the stream, per backbone. Right: accuracy by the number of questions in the stream.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="sub">Corrupted images</h3>
+    <p class="lead">In SniffQA-C, one question of a clear stream gets a darkened, hazy, or occluded image. The stream keeps its gain at all three levels.</p>
+    <figure class="frame">
+      <div class="tblwrap" id="tbl-robust"></div>
+      <figcaption>Accuracy (%). Clear: the same questions on the clear images.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec sec--alt" id="citation">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <div class="bib"><button type="button" class="bib__copy" id="bib-copy">Copy</button><pre id="bib">@article{sniffqa2026,
+  title   = {SniffQA: Smelling and Reasoning about Hidden Sources in Odor Mixtures},
+  author  = {Liu, Like and Damodaran, Shriram and Debnath, Soumyaratna and Sun, Jiayi and Wang, Addison Lin},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="foot__logos"><a href="https://www.ntu.edu.sg/" target="_blank" rel="noreferrer"><img src="brand/ntu.png" alt="Nanyang Technological University"></a><a href="https://empactlab.github.io/EmPACT-Lab/" target="_blank" rel="noreferrer"><img src="brand/empact.jpg" alt="EmPACT Lab"></a></span>
+    <span><a href="https://empactlab.github.io/EmPACT-Lab/" target="_blank" rel="noreferrer">EmPACT Lab</a> · Nanyang Technological University, Singapore</span>
+  </div>
+</footer>
+
+<script src="assets/examples.js?v=0763526a"></script>
+<script src="assets/results.js?v=aefbbfad"></script>
+<script src="script.js?v=50613cd2"></script>
+</body>
+</html>

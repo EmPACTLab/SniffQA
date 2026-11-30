@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- One figure of the project page, drawn by the engine of the video and driven by the scroll position of the page.
+     player.html?s=<scene>[,<scene>...]   (scene ids of video/script.json)
+     The parent page posts {type: "sniffqa-anim", p} with p in [0, 1]; the player shows the scenes at that share of their time.
+     stage.css, engine.js, scenes.js, timeline.js, assets/ and fonts/ beside this file are copied from video/ by build_assets.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="stage.css?v=27c9c4bd">
+<style>
+  html, body { margin: 0; overflow: hidden; background: #fff; }
+  #clip { position: relative; overflow: hidden; width: 100vw; }
+  #stage { position: absolute; left: 0; transform-origin: 0 0; background: #fff !important; }
+  .kicker, .title, #brand, #chap { display: none !important; }     /* the page has its own headings */
+</style>
+</head>
+<body>
+<div id="clip"><div id="stage"></div></div>
+<script src="assets/data.js?v=77702f7b"></script>
+<script src="scenes.js?v=c55f91f7"></script>
+<script src="timeline.js?v=5302ff7f"></script>
+<script src="engine.js?v=ab219139"></script>
+<script>
+  const X0 = 96, X1 = 1824, Y0 = 196, Y1 = 996;              // the part of the 1920 x 1080 stage that holds a scene's picture and its caption
+  const want = (new URLSearchParams(location.search).get("s") || "tasks").split(",");
+  let at = 0;                                                // the chosen scenes one after another, from time 0
+  const scenes = want.map((id) => window.VTL.scenes.find((s) => s.id === id)).map((s) => {
+    const d = at - s.start, r = Object.assign({}, s, { start: at, end: s.end + d, cues: s.cues.map((c) => c + d) });
+    at = r.end;
+    return r;
+  });
+  const tl = Object.assign({}, window.VTL, { scenes });
+  init(want.map((id) => window.VSCRIPT.find((s) => s.id === id)), tl);
+  const t0 = 0.5, t1 = at - 0.6;                            // the last caption is still shown at the end
+  let last = -1;
+  function setProgress(p) {
+    p = Math.max(0, Math.min(1, p));
+    if (Math.abs(p - last) < 1e-4) return;
+    last = p;
+    setTime(t0 + p * (t1 - t0));
+  }
+  function fit() {
+    const k = document.documentElement.clientWidth / (X1 - X0), stage = document.getElementById("stage");
+    stage.style.transform = "scale(" + k + ")";
+    stage.style.left = (-X0 * k) + "px";
+    stage.style.top = (-Y0 * k) + "px";
+    document.getElementById("clip").style.height = ((Y1 - Y0) * k) + "px";
+  }
+  addEventListener("resize", fit);
+  addEventListener("message", (e) => { if (e.data && e.data.type === "sniffqa-anim") setProgress(e.data.p); });
+  fit();
+  setProgress(new URLSearchParams(location.search).has("end") ? 1 : 0);
+  if (parent !== window) parent.postMessage({ type: "sniffqa-anim-ready", s: want.join(","), dur: t1 - t0 }, "*");
+</script>
+</body>
+</html>
