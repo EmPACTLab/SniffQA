@@ -135,7 +135,9 @@ if (R) {
 }
 
 // ---- figures that play as the page scrolls ----
-// Each .scrolly block is taller than its frame by (seconds of its scenes) x PX_PER_S; the frame stays in view (position: sticky)
+// Each .scrolly block is taller than its pinned part by (seconds of its scenes) x PX_PER_S. The pinned part (position: sticky)
+// fills the window under the navigation and holds the lines that introduce the figure (the data-head previous siblings,
+// moved in here) and the figure, as wide as the text column: while it rests, nothing else is in view and the page stands still.
 // and the share of the way scrolled is sent to anim/player.html, which shows its scenes at that share of their time. The
 // animation plays while the frame rests: on its way up into the window (lead) it shows only its first LEAD_S seconds, so
 // that it does not arrive empty, and everything after that plays with the frame held still.
@@ -143,8 +145,13 @@ const PX_PER_S = 34, LEAD_S = 1.0;
 if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("anim-on");
   const blocks = [...document.querySelectorAll(".scrolly")].map((el) => {
-    const b = { el, pin: el.querySelector(".scrolly__pin"), frame: el.querySelector("iframe"), fill: el.querySelector(".anim__prog i"),
-                btn: el.querySelector(".anim__play"), dur: +el.dataset.sec, p: -1, top: 74, lead: 0, ready: false };
+    const b = { el, pin: el.querySelector(".scrolly__pin"), fig: el.querySelector(".anim"), frame: el.querySelector("iframe"), fill: el.querySelector(".anim__prog i"),
+                btn: el.querySelector(".anim__play"), dur: +el.dataset.sec, p: -1, top: 58, lead: 0, ready: false, head: document.createElement("div") };
+    b.head.className = "scrolly__head";
+    const intro = [];
+    for (let s = el.previousElementSibling; s && intro.length < +(el.dataset.head || 0); s = s.previousElementSibling) intro.unshift(s);
+    intro.forEach((s) => b.head.appendChild(s));
+    b.pin.prepend(b.head);
     b.frame.src = b.frame.dataset.src;
     return b;
   });
@@ -153,11 +160,17 @@ if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches)
   // d = how far the block's top is above the resting line of the frame (negative while the frame still rises)
   const shareAt = (b, d) => d <= 0 ? pl(b) * Math.max(0, 1 + d / b.lead) : pl(b) + (1 - pl(b)) * Math.min(1, d / held(b));
   const wayAt = (b, p) => p <= pl(b) ? (p / pl(b) - 1) * b.lead : (p - pl(b)) / (1 - pl(b)) * held(b);
+  const nav = document.querySelector(".nav");
   const layout = () => blocks.forEach((b) => {
-    const h = b.pin.offsetHeight;
-    b.top = Math.max(70, Math.round((innerHeight - h) / 2));          // the frame rests in the middle of the window
+    const h = innerHeight - nav.offsetHeight;                          // the pinned part fills the window under the navigation
+    b.top = nav.offsetHeight;
     b.lead = Math.round(0.4 * innerHeight);
     b.pin.style.top = b.top + "px";
+    b.pin.style.height = h + "px";
+    for (let i = 0; i < 2; i++) {                                      // the figure as wide as the text column, narrower if the window is low (twice: the caption may rewrap)
+      const rest = b.fig.offsetHeight - b.frame.offsetHeight, room = h - 32 - b.head.offsetHeight - rest;
+      b.fig.style.width = Math.round(Math.max(480, Math.min(b.el.offsetWidth, room * 1728 / 800))) + "px";
+    }
     b.el.style.height = Math.round(h + b.dur * PX_PER_S) + "px";
   });
   const update = () => blocks.forEach((b) => {

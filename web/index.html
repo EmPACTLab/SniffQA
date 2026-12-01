@@ -2,7 +2,7 @@
 <!-- Project page of SniffQA / SniffTrace. One static page: index.html, styles.css, script.js, brand/ (logos), assets/ and the
      engine files in anim/ (project_page/build_assets.py).
      Links that are still to come (paper, supp, code, dataset) are set in one place: the LINKS object at the top of script.js (SOON there: linked, with the mark kept).
-     Three figures play as the page scrolls (.scrolly): anim/player.html draws scenes of the video and the page
+     Three figures play as the page scrolls (.scrolly; data-head = how many elements before the block are pinned with it): anim/player.html draws scenes of the video and the page
      sets their time from the scroll position; each has a link to the paper's figure. On narrow screens, or with reduced
      motion, the static figures (.anim-static) are shown. -->
 <html lang="en">
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=a882fac4">
+  <link rel="stylesheet" href="styles.css?v=ea6420ca">
 </head>
 <body>
 <nav class="nav" aria-label="Primary">
@@ -89,11 +89,12 @@
     <div class="callout"><p class="callout__k">Design</p><p class="callout__t">The smell of each scene is fixed first, from real e-nose recordings. So we know which sources are hidden, and neither sense alone gives the answer away.</p></div>
     <h3 class="sub">Tasks</h3>
     <p class="lead">16 scored tasks test five abilities, from grounding a smell in the image to deciding where to look next. Five further tasks diagnose perception.</p>
-    <div class="scrolly" data-sec="20">
+    <div class="scrolly" data-sec="20" data-head="2">
       <div class="scrolly__pin">
         <figure class="frame anim">
           <iframe title="The 16 tasks of SniffQA by ability, with one example question per ability" data-src="anim/player.html?s=tasks" scrolling="no"></iframe>
           <div class="anim__bar"><button type="button" class="anim__play" aria-label="Play the animation">▶ Play</button><span class="anim__hint">or scroll</span><span class="anim__prog" aria-hidden="true"><i></i></span><span class="anim__dls"><a class="anim__dl" href="assets/fig/fig3_overview.pdf" download>Paper figure ↓</a></span></div>
+          <figcaption>The 16 scored tasks of SniffQA in five abilities, each ability with one example question.</figcaption>
         </figure>
       </div>
     </div>
@@ -103,7 +104,7 @@
     </div>
     <h3 class="sub">Construction</h3>
     <p class="lead">Four stages build a scene: collect sniffs and images, ground the items, generate scene smells with their question chains, and verify.</p>
-    <figure class="frame fig--mid"><a href="assets/fig/fig4_pipeline.png"><img src="assets/fig/fig4_pipeline.png" alt="The four stages of building SniffQA: collect, ground, generate, verify"></a></figure>
+    <figure class="frame fig--mid"><a href="assets/fig/fig4_pipeline.png"><img src="assets/fig/fig4_pipeline.png" alt="The four stages of building SniffQA: collect, ground, generate, verify"></a><figcaption>SniffQA is built in four stages: collect, ground, generate, and verify.</figcaption></figure>
     <div class="cards cards--3">
       <article class="card"><p class="card__k">01 · Smell</p><h3>Real recordings</h3><p>Sniffs are windows of SmellNet recordings: 111 mixtures of twelve food odorants. Mixtures never used in training form the unseen test part.</p></article>
       <article class="card"><p class="card__k">02 · Questions</p><h3>Written by programs</h3><p>16 task programs write and balance the questions, so both senses are needed: fine-tuned without the smell or the image, models stay within two points of chance.</p></article>
@@ -128,21 +129,23 @@
     <h2>SniffTrace</h2>
     <p class="lead">Perception is the bottleneck: encoders that read one sniff at a time name the exact odorants of fewer than 7% of the sniffs from unseen mixtures.</p>
     <div class="callout"><p class="callout__k">Key observation</p><p class="callout__t">The odorants of an ambiguous sniff can be inferred from the other sniffs of its food batch.</p></div>
-    <div class="scrolly" data-sec="16">
+    <div class="scrolly" data-sec="16" data-head="1">
       <div class="scrolly__pin">
         <figure class="frame anim">
           <iframe title="One sniff read alone and read with the other sniffs of its food batch" data-src="anim/player.html?s=observe" scrolling="no"></iframe>
           <div class="anim__bar"><button type="button" class="anim__play" aria-label="Play the animation">▶ Play</button><span class="anim__hint">or scroll</span><span class="anim__prog" aria-hidden="true"><i></i></span><span class="anim__dls"><a class="anim__dl" href="assets/fig/fig1_teaser.pdf" download>Paper figure ↓</a></span></div>
+          <figcaption>A test sniff read alone, and read together with the other sniffs of its food batch.</figcaption>
         </figure>
       </div>
     </div>
     <h3 class="sub">Two modules</h3>
     <p class="lead">The Odor Belief Field turns the unlabeled test stream into a belief about each sniff. Cortical Olfactory Reasoning answers from that belief and the image.</p>
-    <div class="scrolly" data-sec="41">
+    <div class="scrolly" data-sec="41" data-head="2">
       <div class="scrolly__pin">
         <figure class="frame anim">
           <iframe title="The Odor Belief Field and Cortical Olfactory Reasoning on one test question" data-src="anim/player.html?s=obf,cor" scrolling="no"></iframe>
           <div class="anim__bar"><button type="button" class="anim__play" aria-label="Play the animation">▶ Play</button><span class="anim__hint">or scroll</span><span class="anim__prog" aria-hidden="true"><i></i></span><span class="anim__dls"><a class="anim__dl" href="assets/fig/fig5_method.pdf" download>Paper Fig. 5 ↓</a><a class="anim__dl" href="assets/fig/fig6_reasoning.pdf" download>Fig. 6 ↓</a></span></div>
+          <figcaption>SniffTrace on one test question: the Odor Belief Field forms a belief about the sniff from the unlabeled test stream, and Cortical Olfactory Reasoning answers from that belief and the image.</figcaption>
         </figure>
       </div>
     </div>
@@ -236,6 +239,6 @@
 
 <script src="assets/examples.js?v=0763526a"></script>
 <script src="assets/results.js?v=aefbbfad"></script>
-<script src="script.js?v=df71304d"></script>
+<script src="script.js?v=83fe8b7f"></script>
 </body>
 </html>
