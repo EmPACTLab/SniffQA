@@ -39,7 +39,7 @@
   const vline = (x, y, h, c, label, cue, o = {}) => `<div class="abs" ${at(cue, { w: o.w, a: "fade", d: o.d || 0 })} style="${box(x, y, 0, h)}border-left:2.5px dashed ${c};"></div>` +
     `<div class="abs small" ${at(cue, { w: o.w, a: "fade", d: o.d || 0 })} style="${box(x - 150, y + h + 4, 300)}text-align:center;color:${c};font-size:24px">${label}</div>`;
   const AUTH = [["Like Liu", ""], ["Shriram Damodaran", ""], ["Soumyaratna Debnath", ""], ["Jiayi Sun", ""], ["Lin Wang", "*"]];      // one affiliation; the asterisk marks the corresponding author
-  const AFF = ["EmPACT Lab, Nanyang Technological University", `<span style="font-size:.85em"><sup style="font-size:.8em;color:${C.ours};margin-right:2px">*</sup>Corresponding author</span>`];
+  const AFF = ["EmPACT Lab, Nanyang Technological University, Singapore", `<span style="font-size:.85em"><sup style="font-size:.8em;color:${C.ours};margin-right:2px">*</sup>Corresponding author</span>`];
   const logos = (x, y, h, c, o = {}) => `<div class="abs" ${at(c, o)} style="${box(x, y, 0, h)}white-space:nowrap">` +
     `<img src="brand/ntu.png" style="height:${h}px;vertical-align:top"><img src="brand/empact.png" style="height:${h}px;vertical-align:top;margin-left:${Math.round(h * 0.42)}px"></div>`;
   const rule = (y, c, o = {}) => `<div class="abs" ${at(c, { a: "fade", ...o })} style="${box(680, y, 560, 0)}border-top:2px solid ${C.grid};"></div>`;

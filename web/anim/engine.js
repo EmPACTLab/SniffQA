@@ -1,4 +1,12 @@
 let TL = null, CH = [], T0 = 0, T1 = 0;
+const VERT = /vertical/.test(location.search);
+if (VERT) {                                       // the frame of the vertical cut around the stage
+  document.body.classList.add("vert");
+  const st = document.getElementById("stage"), fr = document.createElement("div");
+  fr.id = "frame"; st.parentNode.insertBefore(fr, st); fr.appendChild(st);
+  fr.insertAdjacentHTML("beforeend", `<div id="vtop"><div class="vlogo"></div><div class="vtitle">Smelling and Reasoning about Hidden Sources<br>in Odor Mixtures</div></div>` +
+    `<div id="vcap"><span class="capt"></span></div><div id="vfoot"><div id="vlogos"><img src="brand/ntu.png"><img src="brand/empact.png"></div><div class="vurl">empactlab.github.io/SniffQA</div></div>`);
+}
 const FO = 0.28, FI = 0.32, LAP = 0;            // a scene fades out over its last FO seconds, then the next one fades in (no overlap: two titles never share the header)
 window.MISS = [];                                 // data-word keys that no spoken word matches (checked by tools/render.py)
 function wordTime(s, cue, key) {
@@ -68,6 +76,21 @@ function setTime(t) {
     el.querySelector(".fill").style.width = (f * c.w).toFixed(1) + "px";
   });
   if (v > 0) sig.push("bar", v.toFixed(3), q.toFixed(2));
+  if (VERT) {                                     // the subtitle on show, in large type under the stage
+    let best = 0, html = "";
+    TL.scenes.forEach((s) => {
+      const el = document.getElementById("s-" + s.id), a = +el.style.opacity;
+      if (a > 0) el.querySelectorAll(".cap").forEach((c) => {
+        const sp = c.querySelector(".capt"), o = a * (+c.style.opacity) * (sp.style.opacity === "" ? 1 : +sp.style.opacity);
+        if (o > best) { best = o; html = sp.innerHTML; }
+      });
+    });
+    const vc = document.getElementById("vcap");
+    vc.style.opacity = best.toFixed(3);
+    if (best > 0) vc.firstChild.innerHTML = html;
+    document.getElementById("vtop").style.opacity = v.toFixed(3);
+    document.getElementById("vlogos").style.opacity = v.toFixed(3);       // the title and closing cards show the two logos themselves
+  }
   return sig.join("|");
 }
 
