@@ -8,7 +8,7 @@
 <a href="https://soumyaratnadebnath.github.io/">Soumyaratna Debnath</a>,
 <a href="https://www.linkedin.com/in/jiayisun0416">Jiayi Sun</a>,
 <a href="https://scholar.google.com/citations?hl=en&user=SReb2csAAAAJ">Lin Wang</a><sup>*</sup><br>
-<a href="https://empactlab.github.io/EmPACT-Lab/">EmPACT Lab</a>, <a href="https://www.ntu.edu.sg/">Nanyang Technological University</a><br>
+<a href="https://empactlab.github.io/EmPACT-Lab/">EmPACT Lab</a>, <a href="https://www.ntu.edu.sg/">Nanyang Technological University</a>, Singapore<br>
 <sup>*</sup>Corresponding author
 </p>
 
