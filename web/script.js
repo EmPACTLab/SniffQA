@@ -136,9 +136,10 @@ if (R) {
 
 // ---- figures that play as the page scrolls ----
 // Each .scrolly block is taller than its frame by (seconds of its scenes) x PX_PER_S; the frame stays in view (position: sticky)
-// and the share of the way scrolled is sent to anim/player.html, which shows its scenes at that share of their time. The way
-// starts while the frame is still rising into the window (lead), so that it never arrives empty.
-const PX_PER_S = 34;
+// and the share of the way scrolled is sent to anim/player.html, which shows its scenes at that share of their time. The
+// animation plays while the frame rests: on its way up into the window (lead) it shows only its first LEAD_S seconds, so
+// that it does not arrive empty, and everything after that plays with the frame held still.
+const PX_PER_S = 34, LEAD_S = 1.0;
 if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("anim-on");
   const blocks = [...document.querySelectorAll(".scrolly")].map((el) => {
@@ -147,7 +148,11 @@ if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches)
     b.frame.src = b.frame.dataset.src;
     return b;
   });
-  const span = (b) => b.el.offsetHeight - b.pin.offsetHeight + b.lead;
+  const held = (b) => b.el.offsetHeight - b.pin.offsetHeight;        // the way scrolled with the frame held still
+  const pl = (b) => Math.min(0.2, LEAD_S / b.dur);                   // share of the animation shown while the frame rises
+  // d = how far the block's top is above the resting line of the frame (negative while the frame still rises)
+  const shareAt = (b, d) => d <= 0 ? pl(b) * Math.max(0, 1 + d / b.lead) : pl(b) + (1 - pl(b)) * Math.min(1, d / held(b));
+  const wayAt = (b, p) => p <= pl(b) ? (p / pl(b) - 1) * b.lead : (p - pl(b)) / (1 - pl(b)) * held(b);
   const layout = () => blocks.forEach((b) => {
     const h = b.pin.offsetHeight;
     b.top = Math.max(70, Math.round((innerHeight - h) / 2));          // the frame rests in the middle of the window
@@ -156,7 +161,7 @@ if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches)
     b.el.style.height = Math.round(h + b.dur * PX_PER_S) + "px";
   });
   const update = () => blocks.forEach((b) => {
-    const p = Math.max(0, Math.min(1, (b.top + b.lead - b.el.getBoundingClientRect().top) / span(b)));
+    const p = shareAt(b, b.top - b.el.getBoundingClientRect().top);
     if (!b.ready || Math.abs(p - b.p) < 4e-4) return;
     b.p = p;
     b.fill.style.width = (100 * p).toFixed(1) + "%";
@@ -171,18 +176,22 @@ if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches)
     b.ready = true; b.dur = e.data.dur; b.p = -1;
     layout(); update();
   });
-  // Play: the page scrolls through the block at the speed of the video; any input of the reader stops it
+  // Play: the frame is brought to rest (a short eased scroll), then the page scrolls through the block at the speed of the
+  // video, which the reader sees as the animation playing in a frame that stands still; any input of the reader stops it
   const stop = () => { if (playing) { playing.btn.textContent = "▶ Play"; playing = null; } };
   ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, stop, { passive: true }));
   blocks.forEach((b) => b.btn.addEventListener("click", () => {
     if (playing === b) return stop();
     stop();
-    const p0 = b.p > 0.97 ? 0 : Math.max(0, b.p), y0 = scrollY + b.el.getBoundingClientRect().top - b.top - b.lead, t0 = performance.now(), T = b.dur * (1 - p0) * 1000;
+    const p0 = Math.max(pl(b), b.p > 0.97 ? 0 : b.p), rest = scrollY + b.el.getBoundingClientRect().top - b.top;      // rest = scroll position at which the frame comes to rest
+    const ys = scrollY, y0 = rest + wayAt(b, p0), T0 = Math.abs(y0 - ys) < 4 ? 0 : 450, t0 = performance.now(), T = b.dur * (1 - p0) * 1000;
     playing = b; b.btn.textContent = "❚❚ Pause";
     const step = (now) => {
       if (playing !== b) return;
-      const q = Math.min(1, (now - t0) / T);
-      scrollTo({ top: y0 + span(b) * (p0 + (1 - p0) * q), behavior: "instant" });
+      const dt = now - t0;
+      if (dt < T0) { const e = dt / T0; scrollTo({ top: ys + (y0 - ys) * e * e * (3 - 2 * e), behavior: "instant" }); return requestAnimationFrame(step); }
+      const q = Math.min(1, (dt - T0) / T);
+      scrollTo({ top: rest + wayAt(b, p0 + (1 - p0) * q), behavior: "instant" });
       if (q < 1) requestAnimationFrame(step); else stop();
     };
     requestAnimationFrame(step);
