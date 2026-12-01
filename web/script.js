@@ -135,46 +135,53 @@ if (R) {
 }
 
 // ---- figures that play as the page scrolls ----
-// Each .scrolly block is taller than its pinned part by (seconds of its scenes) x PX_PER_S. The pinned part (position: sticky)
-// fills the window under the navigation and holds the lines that introduce the figure (the data-head previous siblings,
-// moved in here) and the figure, as wide as the text column: while it rests, nothing else is in view and the page stands still.
-// and the share of the way scrolled is sent to anim/player.html, which shows its scenes at that share of their time. The
-// animation plays while the frame rests: on its way up into the window (lead) it shows only its first LEAD_S seconds, so
-// that it does not arrive empty, and everything after that plays with the frame held still.
+// The page keeps its layout. When a figure (.scrolly) reaches the middle of the window, the whole page halts for
+// (seconds of its scenes) x PX_PER_S of scrolling, and the share of that way is sent to anim/player.html, which shows its
+// scenes at that share of their time. The halt needs no script while scrolling: block i has a wrapper of the whole page
+// (.hold > .hold__in, nested, the first block's innermost) that sticks at the scroll position of its figure, and .hold is
+// taller than its wrapper by the way of the halt. On its way up into the window (lead) a figure shows only its first
+// LEAD_S seconds, so that it does not arrive empty.
 const PX_PER_S = 34, LEAD_S = 1.0;
 if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("anim-on");
-  const blocks = [...document.querySelectorAll(".scrolly")].map((el) => {
-    const b = { el, pin: el.querySelector(".scrolly__pin"), fig: el.querySelector(".anim"), frame: el.querySelector("iframe"), fill: el.querySelector(".anim__prog i"),
-                btn: el.querySelector(".anim__play"), dur: +el.dataset.sec, p: -1, top: 58, lead: 0, ready: false, head: document.createElement("div") };
-    b.head.className = "scrolly__head";
-    const intro = [];
-    for (let s = el.previousElementSibling; s && intro.length < +(el.dataset.head || 0); s = s.previousElementSibling) intro.unshift(s);
-    intro.forEach((s) => b.head.appendChild(s));
-    b.pin.prepend(b.head);
+  const nav = document.querySelector(".nav"), holds = [...document.querySelectorAll(".hold")].reverse(), flow = holds[0].firstElementChild;
+  const blocks = [...document.querySelectorAll(".scrolly")].map((el, i) => {
+    const b = { el, hold: holds[i], fig: el.querySelector(".anim"), frame: el.querySelector("iframe"), fill: el.querySelector(".anim__prog i"), btn: el.querySelector(".anim__play"),
+                dur: +el.dataset.sec, p: -1, y: 0, at: 0, room: 0, lead: 1, ready: false, first: el };
+    for (let k = +(el.dataset.head || 0); k > 0 && b.first.previousElementSibling; k--) b.first = b.first.previousElementSibling;      // the first of the lines that introduce the figure
     b.frame.src = b.frame.dataset.src;
     return b;
   });
-  const held = (b) => b.el.offsetHeight - b.pin.offsetHeight;        // the way scrolled with the frame held still
-  const pl = (b) => Math.min(0.2, LEAD_S / b.dur);                   // share of the animation shown while the frame rises
-  // d = how far the block's top is above the resting line of the frame (negative while the frame still rises)
-  const shareAt = (b, d) => d <= 0 ? pl(b) * Math.max(0, 1 + d / b.lead) : pl(b) + (1 - pl(b)) * Math.min(1, d / held(b));
-  const wayAt = (b, p) => p <= pl(b) ? (p / pl(b) - 1) * b.lead : (p - pl(b)) / (1 - pl(b)) * held(b);
-  const nav = document.querySelector(".nav");
-  const layout = () => blocks.forEach((b) => {
-    const h = innerHeight - nav.offsetHeight;                          // the pinned part fills the window under the navigation
-    b.top = nav.offsetHeight;
-    b.lead = Math.round(0.4 * innerHeight);
-    b.pin.style.top = b.top + "px";
-    b.pin.style.height = h + "px";
-    for (let i = 0; i < 2; i++) {                                      // the figure as wide as the text column, narrower if the window is low (twice: the caption may rewrap)
-      const rest = b.fig.offsetHeight - b.frame.offsetHeight, room = h - 32 - b.head.offsetHeight - rest;
-      b.fig.style.width = Math.round(Math.max(480, Math.min(b.el.offsetWidth, room * 1728 / 800))) + "px";
-    }
-    b.el.style.height = Math.round(h + b.dur * PX_PER_S) + "px";
-  });
+  let F0 = 0;                                                          // where the page's content starts in the document
+  const pl = (b) => Math.min(0.2, LEAD_S / b.dur);                     // share of the animation shown while the figure rises
+  // d = how far the page has scrolled past the halt of the block (negative while its figure still rises)
+  const shareAt = (b, d) => d <= 0 ? pl(b) * Math.max(0, 1 + d / b.lead) : pl(b) + (1 - pl(b)) * Math.min(1, d / b.room);
+  const wayAt = (b, p) => p <= pl(b) ? (p / pl(b) - 1) * b.lead : (p - pl(b)) / (1 - pl(b)) * b.room;
+  const layout = () => {
+    const top = nav.offsetHeight, h = innerHeight - top;
+    blocks.forEach((b) => {                                            // the figure as wide as the text column, narrower if the window is too low for it and the lines that introduce it (twice: the caption may rewrap)
+      for (let i = 0; i < 2; i++) {
+        const head = b.fig.getBoundingClientRect().top - b.first.getBoundingClientRect().top, rest = b.fig.offsetHeight - b.frame.offsetHeight;
+        b.fig.style.width = Math.round(Math.max(480, Math.min(b.el.offsetWidth, (h - 34 - head - rest) * 1728 / 800))) + "px";
+      }
+    });
+    F0 = holds[holds.length - 1].getBoundingClientRect().top + scrollY;
+    let passed = 0;
+    blocks.forEach((b, i) => {
+      const f0 = flow.getBoundingClientRect().top, r = b.fig.getBoundingClientRect(), figTop = r.top - f0, grpTop = b.first.getBoundingClientRect().top - f0, grp = figTop + r.height - grpTop;
+      // where the figure rests in the window: with its introducing lines in the middle, or alone if they do not fit
+      const rest = grp <= h - 32 ? top + (h - grp) / 2 + figTop - grpTop : top + Math.max(12, (h - r.height) / 2);
+      b.y = Math.max(0, Math.round(F0 + figTop - rest));              // scroll position of the halt, were there no halts before it
+      b.room = Math.round(b.dur * PX_PER_S);
+      b.at = b.y + passed;                                              // ... and with them
+      b.lead = Math.max(1, Math.min(Math.round(0.4 * innerHeight), i ? b.y - blocks[i - 1].y : b.y));
+      b.hold.style.setProperty("--room", b.room + "px");
+      b.hold.firstElementChild.style.top = (F0 - b.at) + "px";
+      passed += b.room;
+    });
+  };
   const update = () => blocks.forEach((b) => {
-    const p = shareAt(b, b.top - b.el.getBoundingClientRect().top);
+    const p = shareAt(b, scrollY - b.at);
     if (!b.ready || Math.abs(p - b.p) < 4e-4) return;
     b.p = p;
     b.fill.style.width = (100 * p).toFixed(1) + "%";
@@ -182,21 +189,37 @@ if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches)
   });
   let tick = false, playing = null;
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(() => { tick = false; update(); }); } }, { passive: true });
-  addEventListener("resize", () => { layout(); update(); });
+  const relayout = () => { layout(); update(); };
+  addEventListener("resize", relayout);
+  addEventListener("load", relayout);
+  if (window.ResizeObserver) { let w = 0; new ResizeObserver(() => { const n = flow.offsetHeight; if (n !== w) { w = n; relayout(); } }).observe(flow); }      // the page above a figure changed its height
   addEventListener("message", (e) => {
     const b = blocks.find((x) => x.frame.contentWindow === e.source);
     if (!b || !e.data || e.data.type !== "sniffqa-anim-ready") return;
     b.ready = true; b.dur = e.data.dur; b.p = -1;
-    layout(); update();
+    relayout();
   });
-  // Play: the frame is brought to rest (a short eased scroll), then the page scrolls through the block at the speed of the
-  // video, which the reader sees as the animation playing in a frame that stands still; any input of the reader stops it
+  // links within the page: the browser would scroll to where the target is now, not to where it is once the halts on the way are passed
+  const goTo = (t, smooth) => {
+    const y = Math.max(0, F0 + t.getBoundingClientRect().top - flow.getBoundingClientRect().top - 72);
+    scrollTo({ top: y + blocks.reduce((a, b) => a + (b.y < y - 1 ? b.room : 0), 0), behavior: smooth ? "smooth" : "instant" });
+  };
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest('a[href^="#"]'), t = a && document.getElementById(a.getAttribute("href").slice(1));
+    if (!t || !flow.contains(t)) return;
+    ev.preventDefault();
+    history.pushState(null, "", a.getAttribute("href"));
+    goTo(t, true);
+  });
+  addEventListener("load", () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && flow.contains(t)) goTo(t, false); });
+  // Play: the page is brought to the halt of the figure (a short eased scroll) and then scrolls through it at the speed of the
+  // video, which the reader sees as the animation playing on a page that stands still; any input of the reader stops it
   const stop = () => { if (playing) { playing.btn.textContent = "▶ Play"; playing = null; } };
   ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, stop, { passive: true }));
   blocks.forEach((b) => b.btn.addEventListener("click", () => {
     if (playing === b) return stop();
     stop();
-    const p0 = Math.max(pl(b), b.p > 0.97 ? 0 : b.p), rest = scrollY + b.el.getBoundingClientRect().top - b.top;      // rest = scroll position at which the frame comes to rest
+    const p0 = Math.max(pl(b), b.p > 0.97 ? 0 : b.p), rest = b.at;
     const ys = scrollY, y0 = rest + wayAt(b, p0), T0 = Math.abs(y0 - ys) < 4 ? 0 : 450, t0 = performance.now(), T = b.dur * (1 - p0) * 1000;
     playing = b; b.btn.textContent = "❚❚ Pause";
     const step = (now) => {
