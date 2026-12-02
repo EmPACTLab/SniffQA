@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="brand/icon.png">
   <link rel="apple-touch-icon" href="brand/icon.png">
   <link rel="preload" href="fonts/inter-latin.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7ce3b1a7">
+  <link rel="stylesheet" href="styles.css?v=8eae2fc5">
 </head>
 <body>
 <nav class="nav" aria-label="Primary">
@@ -190,7 +190,7 @@
 
     <h3 class="sub">Where the gain comes from</h3>
     <p class="lead">Removing any part of SniffTrace lowers its accuracy, the test stream the most. The stream helps all five backbones, and its gain grows with the length of the stream.</p>
-    <div class="pair">
+    <div class="pair pair--abl">
       <figure class="frame">
         <h3>Ablation</h3>
         <div class="tblwrap" id="tbl-ablation"></div>
@@ -198,7 +198,7 @@
       </figure>
       <figure class="frame">
         <h3>Backbones and stream length</h3>
-        <div id="fig-general" data-zoom="620"></div>
+        <div id="fig-general" data-zoom="500"></div>
         <figcaption>Left: accuracy without and with the stream, per backbone. Right: accuracy by the number of questions in the stream.</figcaption>
       </figure>
     </div>
@@ -215,11 +215,14 @@
 <section class="sec sec--alt" id="citation">
   <div class="wrap">
     <h2>Citation</h2>
-    <div class="bib"><button type="button" class="bib__copy" id="bib-copy">Copy</button><pre id="bib">@article{liu2026sniffqa,
-  title   = {SniffQA: Smelling and Reasoning about Hidden Sources in Odor Mixtures},
-  author  = {Liu, Like and Damodaran, Shriram and Debnath, Soumyaratna and Sun, Jiayi and Wang, Lin},
-  journal = {arXiv preprint arXiv:2612.02438},
-  year    = {2026}
+    <div class="bib"><button type="button" class="bib__copy" id="bib-copy">Copy</button><pre id="bib">@misc{liu2026sniffqa,
+      title={SniffQA: Smelling and Reasoning about Hidden Sources in Odor Mixtures},
+      author={Like Liu and Shriram Damodaran and Soumyaratna Debnath and Jiayi Sun and Lin Wang},
+      year={2026},
+      eprint={2612.02438},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.02438},
 }</pre></div>
   </div>
 </section>

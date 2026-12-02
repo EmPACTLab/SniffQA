@@ -86,11 +86,14 @@ of their sources.
 Please consider citing our paper if our work is useful.
 
 ```bibtex
-@article{liu2026sniffqa,
-  title   = {SniffQA: Smelling and Reasoning about Hidden Sources in Odor Mixtures},
-  author  = {Liu, Like and Damodaran, Shriram and Debnath, Soumyaratna and Sun, Jiayi and Wang, Lin},
-  journal = {arXiv preprint arXiv:2612.02438},
-  year    = {2026}
+@misc{liu2026sniffqa,
+      title={SniffQA: Smelling and Reasoning about Hidden Sources in Odor Mixtures},
+      author={Like Liu and Shriram Damodaran and Soumyaratna Debnath and Jiayi Sun and Lin Wang},
+      year={2026},
+      eprint={2612.02438},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.02438},
 }
 ```
 
