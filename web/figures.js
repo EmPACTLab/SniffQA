@@ -113,27 +113,60 @@
       `<text x="${cx}" y="${cy + 22}" text-anchor="middle" class="rg__s">scored questions</text><text x="${cx}" y="${cy + 46}" text-anchor="middle" class="rg__s rg__s--2">30K with the perception diagnostics</text></svg>`;
   }
   const mt = el("fig-method");
-  if (mt && tz) {
-    const down = (cls = "") => `<span class="mt__dn ${cls}" aria-hidden="true">↓</span>`;
-    mt.innerHTML = `<div class="nf__in mt" data-u="36">
-      <div class="mt__in"><div class="mt__box"><p class="mt__k">Test stream</p><p class="mt__s">unlabeled questions</p><div class="mt__pics">${T.group.map((g) => `<img src="${g.img}" alt="Image of another question">`).join("")}<img class="is-own" src="${T.thumb}" alt="Image of the question"></div>` +
-        `<div class="mt__strips">${T.group.map((g) => `<img class="strip" src="${g.strip}" alt="A sniff">`).join("")}<img class="strip is-own" src="${T.strip}" alt="The sniff of the question"></div></div>` +
-        `<div class="mt__box"><p class="mt__k">Training batches</p><p class="mt__s">labeled sniffs</p></div></div>${down("is-ours")}
-      <div class="nbox nbox--ours mt__mod">${tag("(a) Odor Belief Field")}
-        <ol class="mt__steps"><li><b>Hierarchical sniff grouping</b><span>Sniffs that share an odorant set are grouped; a VLM lists the foods in their images: ${T.pooled.map(([f, n]) => `${f}&nbsp;×${n}`).join(", ")}.</span></li>` +
-        `<li><b>Familiarity gate</b><span>Is the sniff from a known food batch or a new one?</span></li><li><b>Associative context</b><span>The belief is refined from neighboring sniffs.</span></li></ol></div>${down("is-ours")}
-      <div class="mt__blf"><p class="mt__k">Belief about the sniff</p>${document.querySelector(".blf--ours").outerHTML}</div>
-      <div class="mt__join">${down("is-ours")}<span class="mt__side"><img class="thumb" src="${T.thumb}" alt="The image"><i>image, question</i>${arr("arr--ours arr--fix")}</span></div>
-      <div class="nbox nbox--ours mt__mod mt__mod--cor">${tag("(b) Cortical Olfactory Reasoning")}
-        <ol class="mt__steps"><li><b>Belief verbalization</b><span>The belief is written as text, with its uncertainty.</span></li><li><b>Belief-conditioned reading</b><span>A VLM with LoRA reads it with the image and the question.</span></li></ol></div>${down("is-ours")}
+  if (mt && tz) {      // the flow of Fig. 5 on the teaser's example: inputs, the three steps of the Odor Belief Field, the belief, the two steps of Cortical Olfactory Reasoning, the answer
+    const st = (n, name, body) => `<div class="mt__st"><b><i>${n}</i>${name}</b>${body}</div>`;
+    mt.innerHTML = `<div class="nf__in mt" data-u="100">
+      <div class="mt__in"><div class="mt__box"><p class="mt__k">Test stream</p><p class="mt__s">unlabeled questions</p><div class="mt__strips">${T.group.map((g) => `<img class="strip" src="${g.strip}" alt="A sniff">`).join("")}<img class="strip is-own" src="${T.strip}" alt="The sniff of the question"></div></div>` +
+        `<div class="mt__box"><p class="mt__k">Training batches</p><p class="mt__s">labeled sniffs</p></div></div>${arr("arr--ours arr--fix")}
+      <div class="nbox nbox--ours mt__mod">${tag("(a) Odor Belief Field")}` +
+        st(1, "Hierarchical sniff grouping", `<div class="mt__pics">${T.group.map((g) => `<img src="${g.img}" alt="Image of another question">`).join("")}</div><span>Sniffs that share an odorant set are grouped; a VLM lists the foods in their images: ${T.pooled.map(([f, n]) => `${f}&nbsp;×${n}`).join(", ")}.</span>`) + arr("arr--fix") +
+        st(2, "Familiarity gate", `<p class="mt__gate"><em>known</em><u></u><em>new</em></p><span>Is the sniff from a known food batch or a new one?</span>`) + arr("arr--fix") +
+        st(3, "Associative context", `<span>The belief is refined from neighboring sniffs, in sensor space and in belief space.</span>`) + `</div>${arr("arr--ours arr--fix")}
+      <div class="mt__blf"><p class="mt__k">Belief about the sniff</p>${document.querySelector(".blf--ours").outerHTML}</div>${arr("arr--ours arr--fix")}
+      <div class="nbox nbox--ours mt__mod mt__mod--cor">${tag("(b) Cortical Olfactory Reasoning")}` +
+        st(1, "Belief verbalization", `<span>The belief is written as text, with its uncertainty.</span>`) + arr("arr--fix") +
+        st(2, "Belief-conditioned reading", `<p class="mt__side"><img class="thumb" src="${T.thumb}" alt="The image"><em>image,<br>question</em></p><span>A VLM with LoRA reads it with the image and the question.</span>`) + `</div>${arr("arr--ours arr--fix")}
       <span class="out out--ok mt__out">${mark(true)}<b>Peach</b></span></div>`;
   }
 
-  // the type size of a drawn figure follows its width (data-u = its width in em)
-  const fit = () => document.querySelectorAll(".nf__in").forEach((n) => { n.style.fontSize = (n.clientWidth / +n.dataset.u).toFixed(2) + "px"; });
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
-  addEventListener("resize", fit);
-  fit();
+  // A drawn figure is always shown whole. It is laid out at the width of its place, or, where the place is so narrow that its
+  // type would fall under 10.5 px, at the width that gives that size, and is then scaled down as one piece (data-u = its width
+  // in em): on a phone it keeps its layout as a picture would.
+  const fit = () => document.querySelectorAll(".nf__in").forEach((n) => {
+    const box = n.parentElement, cw = box.clientWidth;
+    if (!cw) return;
+    const B = box.closest(".zoom") ? cw : Math.max(cw, Math.round(10.5 * +n.dataset.u)), sc = cw / B;
+    n.style.width = B + "px"; n.style.fontSize = (B / +n.dataset.u).toFixed(2) + "px";
+    n.style.transform = sc < 1 ? `scale(${sc.toFixed(4)})` : "";
+    box.style.height = sc < 1 ? Math.ceil(n.offsetHeight * sc) + "px" : "";
+  });
+  // A figure shown clearly smaller than it was drawn for (data-zoom = that width in px) opens at that width on a tap, in a
+  // layer that scrolls sideways.
+  const marks = () => document.querySelectorAll("[data-zoom]").forEach((f) => {
+    const on = f.clientWidth > 0 && f.clientWidth < 0.82 * +f.dataset.zoom, fr = f.closest(".frame");
+    f.classList.toggle("is-zoomable", on);
+    if (fr) fr.classList.toggle("has-zoom", on);      // the frame carries the hint, clear of the figure
+  });
+  const refit = () => { fit(); marks(); };
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.body);
+  addEventListener("resize", refit);
+  refit();
+  let layer = null;
+  const close = () => { if (layer) { layer.remove(); layer = null; } };
+  document.addEventListener("click", (ev) => {
+    if (layer) { if (!ev.target.closest(".zoom__fig") || ev.target.closest(".zoom__x")) close(); return; }
+    const f = ev.target.closest(".is-zoomable");
+    if (!f) return;
+    const c = f.cloneNode(true);
+    c.removeAttribute("id"); c.removeAttribute("data-zoom"); c.classList.remove("is-zoomable"); c.style.height = "";
+    layer = document.createElement("div");
+    layer.className = "zoom"; layer.setAttribute("role", "dialog"); layer.setAttribute("aria-label", "Enlarged figure");
+    layer.innerHTML = `<p class="zoom__bar"><span>Swipe sideways to see the whole figure</span><button type="button" class="zoom__x" aria-label="Close">✕ Close</button></p><div class="zoom__pan"><div class="zoom__fig" style="width:${+f.dataset.zoom}px"></div></div>`;
+    layer.querySelector(".zoom__fig").appendChild(c);
+    document.body.appendChild(layer);
+    fit();
+  });
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); });
 
   // ---- Fig. 8: (a) dumbbells per backbone, (b) accuracy by the number of questions in the stream ----
   const gen = el("fig-general");
