@@ -8,7 +8,7 @@ _**[Like Liu](https://likeliu.com/), [Shriram Damodaran](https://github.com/shri
 <br>
 [EmPACT Lab](https://empactlab.github.io/EmPACT-Lab/), [Nanyang Technological University](https://www.ntu.edu.sg/), Singapore
 
-<h5 align="center">If you like our project, please give us a star ⭐ on GitHub for the latest updates.</h5>
+<h5 align="center">If you like our project, please give us a star ⭐ on GitHub and an upvote on the <a href="https://huggingface.co/papers/2612.02438">paper page</a>.</h5>
 
 <a href="https://huggingface.co/papers/2612.02438"><img src="https://img.shields.io/badge/Paper-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black" alt="Paper"></a> &nbsp;
 <a href="https://arxiv.org/abs/2612.02438"><img src="https://img.shields.io/badge/arXiv-2612.02438-b31b1b.svg" alt="arXiv"></a> &nbsp;
@@ -44,6 +44,7 @@ baseline.
 
 ## 🔥 Update
 
+- __[2026.12.02]__: Data sample released on the [Hugging Face Hub](https://huggingface.co/datasets/Lozumi/SniffQA).
 - __[2026.12.01]__: Paper released on arXiv.
 - __[2026.11.30]__: Project page, video, and data sample released.
 
@@ -62,7 +63,7 @@ reasoning, knowledge, embodied decision) on 4,596 marked images: generated scene
 assigned real e-nose recordings of a mixture of twelve food odorants, and the test split includes mixtures never seen in
 training and a corruption set (darkness, haze, occlusion).
 
-A sample of 16 test questions, one per task, is in [`data_sample/`](data_sample/). Each line of
+A sample of 16 test questions, one per task, is in [`data_sample/`](data_sample/) and on the [Hugging Face Hub](https://huggingface.co/datasets/Lozumi/SniffQA). Each line of
 `data_sample/questions.jsonl` is one question: its images (`images/`), the recording of every sniff (`sniffs/`, a 25 s
 window at 10 Hz with four sensor channels), the question with its options, the key and the rationale of the program that
 wrote it. The fields are described in [`data_sample/README.md`](data_sample/README.md).
