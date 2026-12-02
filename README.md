@@ -12,7 +12,7 @@
 <sup>*</sup>Corresponding author
 </p>
 
-<p align="center"><a href="https://empactlab.github.io/SniffQA/"><b>Project page</b></a> · <a href="https://empactlab.github.io/SniffQA/#video">Video</a> · <a href="https://huggingface.co/datasets/Lozumi/SniffQA">Dataset</a> (soon) · Code: soon · <a href="data_sample/">Data sample</a> · <a href="https://arxiv.org/abs/2612.02438">Paper</a></p>
+<p align="center"><a href="https://empactlab.github.io/SniffQA/"><b>Project page</b></a> · <a href="https://empactlab.github.io/SniffQA/#video">Video</a> · <a href="https://huggingface.co/datasets/Lozumi/SniffQA">Dataset</a> (soon) · Code: soon · <a href="data_sample/">Data sample</a> · <a href="https://huggingface.co/papers/2612.02438">Paper</a></p>
 
 <p align="center"><a href="https://www.ntu.edu.sg/"><img src="web/brand/ntu.png" alt="Nanyang Technological University" height="44"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://empactlab.github.io/EmPACT-Lab/"><img src="web/brand/empact.png" alt="EmPACT Lab" height="44"></a></p>
 

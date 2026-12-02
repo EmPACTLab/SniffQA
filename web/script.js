@@ -1,7 +1,7 @@
 // Project page of SniffQA.
 // Links to come: fill them in here; a button without a link is shown as "soon".
 const LINKS = {
-  paper: "https://arxiv.org/abs/2612.02438",      // arXiv abstract page
+  paper: "https://huggingface.co/papers/2612.02438",      // the paper's page on Hugging Face (it links to arXiv:2612.02438)
   supp: "",       // the "Supp" button
   code: "https://github.com/EmPACTLab/SniffQA",                  // code repository
   dataset: "https://huggingface.co/datasets/Lozumi/SniffQA",     // dataset on the Hugging Face Hub
