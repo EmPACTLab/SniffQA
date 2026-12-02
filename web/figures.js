@@ -89,6 +89,46 @@
       stage("Verify", `<div class="pp__ck"><span>gates</span><span>controls</span><span>reviews</span></div>`) + `</div>`;
   }
 
+  // ---- the task ring of Fig. 3 and the method of Fig. 5, shown where the animated figures are not (narrow screens, reduced motion) ----
+  const ring = el("fig-ring");
+  if (ring) {
+    const AB = [["G", [["EC", 1873], ["SR", 1693]]], ["C", [["SM", 1428], ["SN", 1307], ["OC", 1871]]], ["B", [["HD", 1872], ["HC", 1872], ["HI", 1872], ["HL", 1139], ["SA", 1871]]],
+                ["K", [["AR", 608], ["GD", 1169], ["MK", 801]]], ["E", [["SS", 1770], ["NA", 1692], ["AP", 1873]]]];      // questions per task (all splits), as in the animated ring
+    const total = AB.reduce((a, b) => a + b[1].reduce((x, t) => x + t[1], 0), 0), cx = 260, cy = 260, gT = 1, gA = 3.5, k = (360 - 11 * gT - 5 * gA) / total, rT = 196, wT = 70, rA = 136, wA = 24;
+    const pt = (r, a) => [(cx + r * Math.sin(a * Math.PI / 180)).toFixed(1), (cy - r * Math.cos(a * Math.PI / 180)).toFixed(1)];
+    const arc = (r, a0, a1) => `M${pt(r, a0).join(" ")} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(r, a1).join(" ")}`;
+    let g = "", a = gA / 2;
+    AB.forEach(([ab, tasks]) => {
+      const a0 = a;
+      tasks.forEach(([code, n], j) => {
+        const a1 = a + n * k, m = pt(rT, (a + a1) / 2);
+        g += `<path d="${arc(rT, a, a1)}" fill="none" stroke="var(--ab${ab})" stroke-width="${wT}"><title>${code}: ${n.toLocaleString("en-US")} questions</title></path>` +
+          `<text x="${m[0]}" y="${m[1]}" text-anchor="middle" dominant-baseline="central" class="rg__t" fill="var(--ab${ab}d)">${code}</text>`;
+        a = a1 + (j < tasks.length - 1 ? gT : 0);
+      });
+      g += `<path d="${arc(rA, a0, a)}" fill="none" stroke="var(--ab${ab}d)" stroke-width="${wA}"/>`;
+      a += gA;
+    });
+    ring.innerHTML = `<svg viewBox="0 0 520 520">${g}<text x="${cx}" y="${cy - 8}" text-anchor="middle" class="rg__n">${total.toLocaleString("en-US")}</text>` +
+      `<text x="${cx}" y="${cy + 22}" text-anchor="middle" class="rg__s">scored questions</text><text x="${cx}" y="${cy + 46}" text-anchor="middle" class="rg__s rg__s--2">30K with the perception diagnostics</text></svg>`;
+  }
+  const mt = el("fig-method");
+  if (mt && tz) {
+    const down = (cls = "") => `<span class="mt__dn ${cls}" aria-hidden="true">↓</span>`;
+    mt.innerHTML = `<div class="nf__in mt" data-u="36">
+      <div class="mt__in"><div class="mt__box"><p class="mt__k">Test stream</p><p class="mt__s">unlabeled questions</p><div class="mt__pics">${T.group.map((g) => `<img src="${g.img}" alt="Image of another question">`).join("")}<img class="is-own" src="${T.thumb}" alt="Image of the question"></div>` +
+        `<div class="mt__strips">${T.group.map((g) => `<img class="strip" src="${g.strip}" alt="A sniff">`).join("")}<img class="strip is-own" src="${T.strip}" alt="The sniff of the question"></div></div>` +
+        `<div class="mt__box"><p class="mt__k">Training batches</p><p class="mt__s">labeled sniffs</p></div></div>${down("is-ours")}
+      <div class="nbox nbox--ours mt__mod">${tag("(a) Odor Belief Field")}
+        <ol class="mt__steps"><li><b>Hierarchical sniff grouping</b><span>Sniffs that share an odorant set are grouped; a VLM lists the foods in their images: ${T.pooled.map(([f, n]) => `${f}&nbsp;×${n}`).join(", ")}.</span></li>` +
+        `<li><b>Familiarity gate</b><span>Is the sniff from a known food batch or a new one?</span></li><li><b>Associative context</b><span>The belief is refined from neighboring sniffs.</span></li></ol></div>${down("is-ours")}
+      <div class="mt__blf"><p class="mt__k">Belief about the sniff</p>${document.querySelector(".blf--ours").outerHTML}</div>
+      <div class="mt__join">${down("is-ours")}<span class="mt__side"><img class="thumb" src="${T.thumb}" alt="The image"><i>image, question</i>${arr("arr--ours arr--fix")}</span></div>
+      <div class="nbox nbox--ours mt__mod mt__mod--cor">${tag("(b) Cortical Olfactory Reasoning")}
+        <ol class="mt__steps"><li><b>Belief verbalization</b><span>The belief is written as text, with its uncertainty.</span></li><li><b>Belief-conditioned reading</b><span>A VLM with LoRA reads it with the image and the question.</span></li></ol></div>${down("is-ours")}
+      <span class="out out--ok mt__out">${mark(true)}<b>Peach</b></span></div>`;
+  }
+
   // the type size of a drawn figure follows its width (data-u = its width in em)
   const fit = () => document.querySelectorAll(".nf__in").forEach((n) => { n.style.fontSize = (n.clientWidth / +n.dataset.u).toFixed(2) + "px"; });
   if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);

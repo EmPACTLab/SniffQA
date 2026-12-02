@@ -168,11 +168,27 @@
     const cx = 350, cy = 350, total = 24711, gT = 1.0, gA = 3.5, k = (360 - 11 * gT - 5 * gA) / total, rT = 258, wT = 84, rA = 186, wA = 30;
     const pt = (r, a) => [(cx + r * Math.sin(a * Math.PI / 180)).toFixed(2), (cy - r * Math.cos(a * Math.PI / 180)).toFixed(2)];
     const arc = (r, a0, a1) => `M${pt(r, a0).join(" ")} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(r, a1).join(" ")}`;
-    const P = [[0.2045, 0.3578], [0.3578, 0.5088], [0.5088, 0.6588], [0.6588, 0.8250], [0.8250, 1.0]], VH = 640, FW = VH * 3094 / 799, FULL = ["Grounding", "Comparison", "Beyond-view reasoning", "Knowledge", "Embodied decision"];
+    const FULL = ["Grounding", "Comparison", "Beyond-view reasoning", "Knowledge", "Embodied decision"], pw = 440, IW = pw - 48, S2 = "coriander + cumin + peach";
+    const crop = (b, rw, h, col) => {
+      const fw = IW / rw, fh = fw / 1.5, rh = h / fh, x0 = Math.min(1 - rw, Math.max(0, b[0] + b[2] / 2 - rw / 2)), y0 = Math.min(1 - rh, Math.max(0, b[1] + b[3] / 2 - rh / 2));
+      return `<div style="position:relative;height:${h}px;border-radius:10px;overflow:hidden;background:url('${A}demo_scene.jpg') no-repeat;background-size:${fw.toFixed(1)}px auto;background-position:-${(x0 * fw).toFixed(1)}px -${(y0 * fh).toFixed(1)}px">` +
+        `<div style="position:absolute;box-sizing:border-box;left:${((b[0] - x0) * fw).toFixed(1)}px;top:${((b[1] - y0) * fh).toFixed(1)}px;width:${(b[2] * fw).toFixed(1)}px;height:${(b[3] * fh).toFixed(1)}px;border:5px solid ${col};border-radius:12px"></div></div>`;
+    };
+    const thumb = (f, w, h, lab, ok) => `<div style="position:relative;width:${w}px;height:${h}px;box-sizing:border-box;border-radius:8px;background:url('${A}demo_${f}.jpg') center/cover;${ok ? `border:6px solid ${C.ok};` : ""}">` +
+      (lab ? `<span style="position:absolute;left:8px;bottom:8px;width:40px;height:40px;line-height:40px;text-align:center;border-radius:10px;background:#fff;font-size:26px;font-weight:${ok ? 800 : 600};color:${ok ? C.ok : C.navy}">${lab}</span>` : "") + `</div>`;
+    const EX = [  // per ability: task, sniff, picture(s), question (\u2026 = an omitted sentence), key
+      ["EC", "Emission Check", S2, (c) => crop([0.1634, 0.2227, 0.1751, 0.293], 0.44, 236, c), "\u2026 Can you smell the item marked 2?", "Yes"],
+      ["SM", "Scene Matching", "clove + orange", () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">` + ["a", "b", "c", "d"].map((k, j) => thumb("sm_" + k, (IW - 8) / 2, 112, "ABCD"[j], j === 2)).join("") + `</div>`,
+        "\u2026 Which image matches this sniff?", "Image C"],
+      ["HL", "Concealed-Source Localization", S2, (c) => crop([0.3509, 0.4521, 0.1081, 0.1758], 0.62, 170, c), "\u2026 Is the source of a smell in this sniff most likely inside the closed container?", "Yes, region 1"],
+      ["GD", "Goal-Directed Judgment", S2, (c) => crop([0.6042, 0.3125, 0.1842, 0.2568], 0.62, 170, c), "I'm making a fruit salad. Does this sniff contain the smell of something I could use for it? If so, where is it?", "Yes, region 3"],
+      ["SS", "Source Search", "coriander", () => `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;font-size:22px">` +
+        [["ss_b", "B left", 1], ["ss_a", "A front", 0], ["ss_c", "C right", 0]].map(([f, l, ok]) => `<div>${thumb(f, (IW - 16) / 3, 92, "", ok)}<div style="margin-top:4px;${ok ? `font-weight:750;color:${C.ok}` : ""}">${l}</div></div>`).join("") + `</div>`,
+        "\u2026 If it does not come from anything in Image A, which way should you turn to find its source?", "Turn left (Image B)"]];
     let g = `<circle cx="${cx}" cy="${cy}" r="${rT}" fill="none" stroke="#EDF1F7" stroke-width="${wT}" ${at(0, { a: "fade", dur: 0.9 })}/>` +
             `<circle cx="${cx}" cy="${cy}" r="${rA}" fill="none" stroke="#EDF1F7" stroke-width="${wA}" ${at(0, { a: "fade", dur: 0.9 })}/>`, side = "", a = gA / 2;
     AB.forEach((ab, i) => {
-      const cue = i + 1, a0 = a, n = ab[3].reduce((s, t) => s + t[2], 0), out = i < 4 ? { out: i + 2 } : {}, pw = (P[i][1] - P[i][0]) * FW;
+      const cue = i + 1, a0 = a, n = ab[3].reduce((s, t) => s + t[2], 0), out = i < 4 ? { out: i + 2 } : {}, ex = EX[i];
       ab[3].forEach((t, j) => {
         const a1 = a + t[2] * k, m = pt(rT, (a + a1) / 2);
         g += `<path d="${arc(rT, a, a1)}" pathLength="1" fill="none" stroke="${ab[1]}" stroke-width="${wT}" stroke-dasharray="1" ${at(cue, { a: "draw", d: 0.15 + j * 0.12, dur: 0.6 })}/>` +
@@ -184,8 +200,11 @@
       side += `<div class="abs" ${at(cue, { ...out })} style="${box(850, 250, 1800 - pw - 880)}"><span class="chip" style="background:${ab[1]};color:${ab[2]};font-size:30px;padding:9px 22px;margin:0">${FULL[i]}</span>` +
         `<div class="small" style="margin-top:16px;font-size:24px">${ab[3].length} tasks &middot; ${fmt(n)} questions</div>` +
         `<div style="margin-top:18px;font-size:26px;line-height:44px">` + ab[3].map((t) => `<div style="white-space:nowrap"><b style="color:${ab[2]};display:inline-block;width:58px">${t[0]}</b>${t[1]}</div>`).join("") + `</div></div>` +
-        `<div class="abs" ${at(cue, { a: "fade", ...out })} style="${box(1800 - pw, 240, pw, VH)}border-radius:14px;box-shadow:0 10px 30px rgba(31,58,104,.12);` +
-        `background:#fff url('${F}fig2_demo.png') no-repeat;background-size:${FW.toFixed(1)}px ${VH}px;background-position:-${(P[i][0] * FW).toFixed(1)}px 0;"></div>`;
+        `<div class="abs" ${at(cue, { a: "fade", ...out })} style="${box(1800 - pw, 240, pw)}padding:20px 21px 20px;border:3px solid ${ab[2]};border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(31,58,104,.12);">` +
+        `<div style="font-size:28px;font-weight:760;line-height:1.25"><span style="color:${ab[2]}">${ex[0]}</span> ${ex[1]}</div>` +
+        `<div style="margin:8px 0 12px;font-size:23px;font-style:italic;color:${C.mute}">sniff: ${ex[2]}</div>${ex[3](ab[2])}` +
+        `<div style="margin-top:14px;font-size:24px;line-height:1.34">${ex[4]}</div>` +
+        `<div style="margin-top:10px;font-size:26px;font-weight:780;color:${C.ok}">\u2192 ${ex[5]}</div></div>`;
     });
     return `<svg class="abs" style="${box(110, 222)}" width="690" height="690" viewBox="0 0 700 700">${g}</svg>` +
       `<div class="abs num" ${at(0, { a: "num", d: 0.2, dur: 1.2 })} data-v="24711" style="${box(305, 512, 300)}text-align:center;font-size:60px;color:${C.navy}">0</div>` +
