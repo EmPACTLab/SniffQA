@@ -255,8 +255,9 @@ h2:has(+ .lead) { margin-bottom: 10px; }
 .arr--fix { flex: none; width: 1.2em; }
 .arr--ours { background: var(--ours); height: .2em; } .arr--ours::after { border-left-color: var(--ours); border-width: .36em; border-left-width: .5em; }
 .arr--navy { background: var(--navy); height: .2em; } .arr--navy::after { border-left-color: var(--navy); border-width: .36em; border-left-width: .5em; }
-.mchip { display: inline-block; padding: .02em .5em; border: .1em solid var(--k); border-radius: .5em; background: var(--kl); font-weight: 700; font-size: .92em; line-height: 1.35; --k: var(--vis); --kl: var(--vis-l); }
-.mchip--smell, .mchip--sniff { --k: var(--smell); --kl: var(--smell-l); } .mchip--know { --k: var(--navy); --kl: #dfe5f0; }
+/* pills: text in the dark tone of the pill's colour on its pale tint */
+.mchip { display: inline-block; padding: .04em .6em; border: .09em solid var(--k); border-radius: 999px; background: var(--kl); color: var(--kd); font-weight: 700; font-size: .9em; line-height: 1.4; --k: var(--vis); --kl: var(--vis-l); --kd: #0d5262; }
+.mchip--smell, .mchip--sniff { --k: var(--smell); --kl: var(--smell-l); --kd: #7d1433; } .mchip--know { --k: var(--navy); --kl: #dfe5f0; --kd: var(--navy); }
 .mk { flex: none; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; color: #fff; font-size: .82em; font-weight: 700; line-height: 1; background: var(--prior); }
 .mk--ok { background: var(--ok); }
 .ans { color: var(--ok); font-weight: 700; }
@@ -277,9 +278,9 @@ h2:has(+ .lead) { margin-bottom: 10px; }
 .tzs__pic > img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .tzs__box { position: absolute; border: .12em solid var(--navy); border-radius: .25em; }
 .tzs__box--hid { border: .16em dashed var(--smell); }
-.tzs__lab { position: absolute; padding: .02em .5em; border: .1em solid var(--navy); border-radius: .45em; background: #fff; white-space: nowrap; line-height: 1.3; }
-.tzs__lab--hid { border-color: var(--smell); background: var(--smell-l); font-weight: 700; display: flex; align-items: center; gap: .35em; }
-.tzs__lab--hid em { display: inline-grid; place-items: center; width: 1.2em; height: 1.2em; border: .1em solid var(--ink); border-radius: 50%; background: #fff; font-style: normal; font-size: .85em; }
+.tzs__lab { position: absolute; padding: .06em .65em; border: .09em solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); font-weight: 600; white-space: nowrap; line-height: 1.35; box-shadow: 0 .08em .3em rgba(21, 23, 26, .18); }
+.tzs__lab--hid { border-color: var(--smell); background: var(--smell-l); color: #7d1433; font-weight: 700; display: flex; align-items: center; gap: .4em; padding-left: .2em; }
+.tzs__lab--hid em { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--smell); color: #fff; font: 700 .8em/1 var(--body); font-style: normal; }      /* the number of the marked item, as a filled badge */
 .tzs__ln { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tzs__ln line { stroke: var(--navy); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .tzs__pic > .mchip { position: absolute; left: .4em; bottom: .4em; }
@@ -356,7 +357,7 @@ h2:has(+ .lead) { margin-bottom: 10px; }
 .pp__two img, .pp__big { width: 100%; object-fit: cover; border: .06em solid #a9bfe0; }
 .pp__two img { height: 5.6em; } .pp .pp__two figcaption { margin: .25em 0 0; font-size: 1em; font-style: italic; color: inherit; line-height: 1.3; } .pp__big { height: 9.7em; }
 .pp__air { display: flex; align-items: center; justify-content: center; gap: .4em; }
-.schip { padding: .05em .45em; border: .14em solid var(--smell); border-radius: .5em; background: var(--smell-l); font-weight: 700; }
+.schip { padding: .05em .5em; border: .12em solid var(--smell); border-radius: 999px; background: var(--smell-l); color: #7d1433; font-weight: 700; }
 .schip--2 { background: #fff; }
 .pp__food { width: 1.9em; height: 1.9em; border-radius: 50% !important; }
 .pp__food.is-hid { outline: .14em dashed var(--smell); outline-offset: .12em; border-radius: .4em !important; }
