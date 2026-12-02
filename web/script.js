@@ -142,7 +142,7 @@ if (R) {
 // taller than its wrapper by the way of the halt. On its way up into the window (lead) a figure shows only its first
 // LEAD_S seconds, so that it does not arrive empty.
 const PX_PER_S = 34, LEAD_S = 1.0;
-if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches) {
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {      // phones play the same animations as wide screens
   document.documentElement.classList.add("anim-on");
   const nav = document.querySelector(".nav"), holds = [...document.querySelectorAll(".hold")].reverse(), flow = holds[0].firstElementChild;
   const blocks = [...document.querySelectorAll(".scrolly")].map((el, i) => {
@@ -162,7 +162,7 @@ if (!matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches)
     blocks.forEach((b) => {                                            // the figure as wide as the text column, narrower if the window is too low for it and the lines that introduce it (twice: the caption may rewrap)
       for (let i = 0; i < 2; i++) {
         const head = b.fig.getBoundingClientRect().top - b.first.getBoundingClientRect().top, rest = b.fig.offsetHeight - b.frame.offsetHeight;
-        b.fig.style.width = Math.round(Math.max(480, Math.min(b.el.offsetWidth, (h - 34 - head - rest) * 1728 / 800))) + "px";
+        b.fig.style.width = Math.round(Math.min(b.el.offsetWidth, Math.max(480, (h - 34 - head - rest) * 1728 / 800))) + "px";      // never wider than the column (phones)
       }
     });
     F0 = holds[holds.length - 1].getBoundingClientRect().top + scrollY;

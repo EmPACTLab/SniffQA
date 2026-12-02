@@ -412,3 +412,7 @@ h2:has(+ .lead) { margin-bottom: 10px; }
 .zoom__pan { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; padding: 4px 14px 18px; }
 .zoom__fig { flex: none; margin: auto; padding: 14px; border-radius: var(--r); background: #fff; }
 .zoom__fig svg { display: block; width: 100%; max-width: none !important; }
+
+/* contact address */
+.mail { color: var(--ours); font-weight: 600; border-bottom: 1px solid var(--ours-l); }
+.mail:hover { border-color: var(--ours); }
